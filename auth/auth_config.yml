@@ -1,0 +1,21 @@
+server:
+  addr: ":5001"
+
+token:
+  issuer: "Auth Service"
+  expiration: 900
+  certificate: /config/auth.pem
+  key: /config/auth.key
+
+users:
+  admin:
+    password: "$2y$05$eHo9L0BcEnxrEhCSBqs/1eFktv/CKUz8KNf/BPHgAB9e5RSFc1Oem" #adminpass
+    admin: true
+  readonly:
+    password: "$2y$05$F.r7dvl8V5FyQkjF.oyBd.huxoE7U1E3sacMQSPS3nvmkoZvwNg06" #abcd
+
+acl:
+  - match: { account: "admin" }
+    actions: ["*"]
+  - match: { account: "readonly" }
+    actions: ["pull"]

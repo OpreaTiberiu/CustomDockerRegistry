@@ -1,0 +1,51 @@
+volumes:
+  portus_db_data:
+  registry_data:
+
+services:
+
+  db:
+    image: postgres:17
+    container_name: portus_db
+    restart: always
+    environment:
+      POSTGRES_USER: portus
+      POSTGRES_PASSWORD: portuspass
+      POSTGRES_DB: portus
+    volumes:
+      - portus_db_data:/var/lib/postgresql/data
+
+  registry:
+    image: registry:2
+    container_name: registry
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      REGISTRY_AUTH_TOKEN_REALM: http://portus:3000/v2/token
+      REGISTRY_AUTH_TOKEN_SERVICE: "Docker registry"
+      REGISTRY_AUTH_TOKEN_ISSUER: portus
+      REGISTRY_LOG_LEVEL: debug
+      REGISTRY_AUTH_TOKEN_ROOTCERTBUNDLE: /auth/auth.pem
+    volumes:
+      - registry_data:/var/lib/registry
+      - ./auth:/auth:ro
+
+  portus:
+    image: portus
+    container_name: portus
+    depends_on:
+      - db
+      - registry
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      PORTUS_MACHINE_FQDN_VALUE: "localhost"
+      PORTUS_DB_HOST: db
+      PORTUS_DB_USERNAME: portus
+      PORTUS_DB_PASSWORD: portuspass
+      PORTUS_DB_DATABASE: portus
+      PORTUS_SECRET_KEY_BASE: "a_secure_random_string_here_replace_this"
+      PORTUS_CHECK_SSL_USAGE_ENABLED: "false"
+      PORTUS_REGISTRY_HOST: registry:5000
